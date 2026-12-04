@@ -4,8 +4,9 @@
 
 - Depends on `github.com/go-authn/oidc` v0.9.0 (was v0.4.3): a key set is
   refused above 64 keys and an RSA modulus above 8192 bits at load, so one
-  forged token no longer costs seconds of verification; keys with a wrong
-  `alg` or an unsupported curve are refused (oidc v0.8.0). No API change here.
+  forged token no longer costs seconds of verification; a key no longer checks
+  tokens of another `alg`, and an ES key on the wrong curve for its `alg` is
+  refused (oidc v0.8.0). No API change here.
 
 ## v0.6.0
 
