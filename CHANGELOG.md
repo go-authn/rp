@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.7.1
+
+- Discovery and the key set refuse a redirect that leaves https or loopback at
+  EVERY hop, before the request is made, and stop at ten hops. Until now only
+  the last URL was checked, so an https -> http -> https chain passed while the
+  cleartext hop chose the document or the keys. The default client carries the
+  check (`go-authn/harden/redirect`), and a client you pass is copied, never
+  modified, with the check run before its own `CheckRedirect`. Depends on
+  `github.com/go-authn/oidc` v0.10.1, which does the same for the key set. A
+  caller's client allowing more than ten hops is now stopped at ten.
+
 ## v0.7.0
 
 - A nil client (`Discover(ctx, nil, ...)`, a hand-built `Provider`) is now a

@@ -66,7 +66,29 @@ type Provider struct {
 // defaultClient is what a nil client means: [http.DefaultClient] has no
 // timeout, and a discovery, token or key-set endpoint that never answers would
 // then hold the caller (and the shared key-set refresh) for ever.
-var defaultClient = &http.Client{Timeout: 30 * time.Second}
+//
+// ⛔ Every hop is checked, not only the last URL: an https -> http -> https
+// chain ends on https, yet whoever answered on the cleartext hop chose the
+// document. hardenredirect.CheckRedirect refuses a hop that leaves https or
+// loopback, and a chain of more than ten, before the request is made.
+var defaultClient = &http.Client{Timeout: 30 * time.Second, CheckRedirect: hardenredirect.CheckRedirect}
+
+// withHopCheck is a copy of c that refuses a cleartext hop before its own
+// CheckRedirect (if any) runs; c is not modified.
+func withHopCheck(c *http.Client) *http.Client {
+	cp := *c
+	own := c.CheckRedirect
+	cp.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if err := hardenredirect.CheckRedirect(req, via); err != nil {
+			return err
+		}
+		if own != nil {
+			return own(req, via)
+		}
+		return nil
+	}
+	return &cp
+}
 
 // httpClient is the client Discover was given; a Provider built by hand has
 // none, and uses the 30 s default as Discover does for nil.
@@ -97,7 +119,7 @@ func Discover(ctx context.Context, hc *http.Client, issuer string) (*Provider, e
 	if err != nil {
 		return nil, err
 	}
-	res, err := hc.Do(req)
+	res, err := withHopCheck(hc).Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("rp: discovery: %w", err)
 	}
