@@ -1,4 +1,4 @@
 github.com/go-authn/harden v0.1.0 h1:8ocSIjHGzMhSaWh2g2QCZroo9eC7i+1gyWmBgaDvCpw=
 github.com/go-authn/harden v0.1.0/go.mod h1:whEYokEtB2OBsHeKVjZv9Za73BqiQSvpFhgO4QIn7XQ=
-github.com/go-authn/oidc v0.9.0 h1:iKSwbystrTw4gujW+Ke/PT7nc7wWMoFOU5ZH8HPHgTM=
-github.com/go-authn/oidc v0.9.0/go.mod h1:lR8wiAEESTHqmZwuK60T73WAhxIHbToZDes9k3iQqSM=
+github.com/go-authn/oidc v0.10.0 h1:zpzvLGIQ56CFj4T1F5UjYi1x62/beJBi2mxmsjWr8qY=
+github.com/go-authn/oidc v0.10.0/go.mod h1:lR8wiAEESTHqmZwuK60T73WAhxIHbToZDes9k3iQqSM=

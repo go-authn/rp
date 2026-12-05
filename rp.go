@@ -3,7 +3,7 @@
 // Package rp logs people in with OpenID Connect: it is the relying-party half
 // that go-authn/oidc deliberately leaves out.
 //
-//	p, err := rp.Discover(ctx, http.DefaultClient, "https://login.example.org")
+//	p, err := rp.Discover(ctx, nil,"https://login.example.org")
 //	c, err := rp.NewClient(ctx, p, rp.Config{ClientID: "console", RedirectURI: redirect})
 //	f := rp.NewFlow()
 //	http.Redirect(w, r, c.AuthCodeURL(f, nil), http.StatusFound)
@@ -63,11 +63,16 @@ type Provider struct {
 	client            *http.Client
 }
 
+// defaultClient is what a nil client means: [http.DefaultClient] has no
+// timeout, and a discovery, token or key-set endpoint that never answers would
+// then hold the caller (and the shared key-set refresh) for ever.
+var defaultClient = &http.Client{Timeout: 30 * time.Second}
+
 // httpClient is the client Discover was given; a Provider built by hand has
-// none, and uses [http.DefaultClient] as Discover does for nil.
+// none, and uses the 30 s default as Discover does for nil.
 func (p *Provider) httpClient() *http.Client {
 	if p.client == nil {
-		return http.DefaultClient
+		return defaultClient
 	}
 	return p.client
 }
@@ -82,11 +87,9 @@ type discovery struct {
 	IssParam bool     `json:"authorization_response_iss_parameter_supported"`
 }
 
-// Discover reads issuer's /.well-known/openid-configuration.
+// Discover reads issuer's /.well-known/openid-configuration; a nil hc is a 30 s client.
 func Discover(ctx context.Context, hc *http.Client, issuer string) (*Provider, error) {
-	if hc == nil {
-		hc = http.DefaultClient
-	}
+	hc = (&Provider{client: hc}).httpClient() // nil means the bounded default, decided in one place
 	if err := httpsOrLoopback(issuer); err != nil {
 		return nil, fmt.Errorf("rp: issuer: %w", err)
 	}

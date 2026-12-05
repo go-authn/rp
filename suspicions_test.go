@@ -71,10 +71,19 @@ func TestHandBuiltProviderDoesNotPanic(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if (&Provider{}).httpClient() != http.DefaultClient {
-		t.Fatal("a Provider without a client does not use the default")
+	if c := (&Provider{}).httpClient(); c != defaultClient || c.Timeout != 30*time.Second {
+		t.Fatal("a Provider without a client does not use the bounded default")
+	}
+	if d.client != defaultClient {
+		t.Error("Discover with a nil client does not keep the bounded default")
+	}
+	if http.DefaultClient.Timeout != 0 {
+		t.Error("http.DefaultClient was modified")
 	}
 	hc := &http.Client{}
+	if own, err := Discover(context.Background(), hc, idp.issuer); err != nil || own.client != hc {
+		t.Errorf("Discover does not keep the caller's client: %v", err)
+	}
 	if (&Provider{client: hc}).httpClient() != hc {
 		t.Error("the Provider's own client is not used")
 	}
