@@ -89,9 +89,7 @@ type discovery struct {
 
 // Discover reads issuer's /.well-known/openid-configuration.
 func Discover(ctx context.Context, hc *http.Client, issuer string) (*Provider, error) {
-	if hc == nil {
-		hc = defaultClient
-	}
+	hc = (&Provider{client: hc}).httpClient() // nil means the bounded default, decided in one place
 	if err := httpsOrLoopback(issuer); err != nil {
 		return nil, fmt.Errorf("rp: issuer: %w", err)
 	}
