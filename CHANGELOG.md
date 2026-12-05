@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.6.2
+
+- A nil client (`Discover(ctx, nil, ...)`, a hand-built `Provider`) is now a
+  client with a 30 s timeout, not `http.DefaultClient`, which has none: a
+  discovery, token or key-set endpoint that never answered held the caller
+  for ever (security audit 2026-12-04, follow-up). A client you pass is used as
+  given. Depends on `github.com/go-authn/oidc` v0.10.0: the shared key-set
+  fetch has its own 30 s deadline, tokens above 64 KiB are refused, and the
+  caller's context is checked between candidate keys.
+
 ## v0.6.1
 
 - Depends on `github.com/go-authn/oidc` v0.9.0 (was v0.4.3): a key set is

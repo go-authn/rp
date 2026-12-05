@@ -71,8 +71,8 @@ func TestHandBuiltProviderDoesNotPanic(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if (&Provider{}).httpClient() != http.DefaultClient {
-		t.Fatal("a Provider without a client does not use the default")
+	if c := (&Provider{}).httpClient(); c != defaultClient || c.Timeout != 30*time.Second {
+		t.Fatal("a Provider without a client does not use the bounded default")
 	}
 	hc := &http.Client{}
 	if (&Provider{client: hc}).httpClient() != hc {
