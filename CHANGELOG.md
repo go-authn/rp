@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.6.2
+## v0.7.0
 
 - A nil client (`Discover(ctx, nil, ...)`, a hand-built `Provider`) is now a
   client with a 30 s timeout, not `http.DefaultClient`, which has none: a

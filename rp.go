@@ -3,7 +3,7 @@
 // Package rp logs people in with OpenID Connect: it is the relying-party half
 // that go-authn/oidc deliberately leaves out.
 //
-//	p, err := rp.Discover(ctx, http.DefaultClient, "https://login.example.org")
+//	p, err := rp.Discover(ctx, nil,"https://login.example.org")
 //	c, err := rp.NewClient(ctx, p, rp.Config{ClientID: "console", RedirectURI: redirect})
 //	f := rp.NewFlow()
 //	http.Redirect(w, r, c.AuthCodeURL(f, nil), http.StatusFound)
@@ -87,7 +87,7 @@ type discovery struct {
 	IssParam bool     `json:"authorization_response_iss_parameter_supported"`
 }
 
-// Discover reads issuer's /.well-known/openid-configuration.
+// Discover reads issuer's /.well-known/openid-configuration; a nil hc is a 30 s client.
 func Discover(ctx context.Context, hc *http.Client, issuer string) (*Provider, error) {
 	hc = (&Provider{client: hc}).httpClient() // nil means the bounded default, decided in one place
 	if err := httpsOrLoopback(issuer); err != nil {
