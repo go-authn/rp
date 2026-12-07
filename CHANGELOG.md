@@ -10,10 +10,11 @@
   ordinary DNS names; only an IP literal (`127.0.0.1`, `[::1]`) is loopback.
   A redirect from https to http is refused, even to a loopback address. An
   issuer URL that relied on a `localhost` name over http must now use
-  `127.0.0.1` or `[::1]`. This covers the discovered endpoints too: a
-  `localhost` authorization or token endpoint now fails discovery, and a
-  `localhost` end-session or revocation endpoint is dropped without an error.
-  The loopback redirect URI the client listens on is unchanged.
+  `127.0.0.1` or `[::1]`. This covers the discovered endpoints too, and only
+  for `http://localhost` (and `http://*.localhost`) URLs; an `https://localhost`
+  endpoint is still accepted. An `http://localhost` authorization or token
+  endpoint now fails discovery, and an `http://localhost` end-session or
+  revocation endpoint is dropped without an error. The loopback redirect URI the client listens on is unchanged.
 
 ## v0.7.1
 
