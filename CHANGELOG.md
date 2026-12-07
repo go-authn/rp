@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.8.0
+
+- Requires `go-authn/harden` v0.4.0 (was v0.1.0) and `go-authn/oidc` v0.11.0
+  (was v0.10.1). The redirect rule that guards discovery and key-set fetches
+  is stricter: the name `localhost` (and `.localhost` names) is no longer
+  treated as loopback, because RFC 8252 section 8.3 advises against it and
+  RFC 6761 section 6.3 lets a resolver return a non-loopback address for it;
+  only an IP literal (`127.0.0.1`, `[::1]`) is loopback. A redirect from https
+  to http is refused, even to a loopback address. An issuer URL that relied on
+  a `localhost` name over http must now use `127.0.0.1` or `[::1]`. The
+  loopback redirect URI the client listens on is unchanged.
+
 ## v0.7.1
 
 - Discovery and the key set refuse a redirect that leaves https or loopback at
