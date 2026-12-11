@@ -4,5 +4,5 @@ go 1.27.4
 
 require (
 	github.com/go-authn/harden v0.4.0
-	github.com/go-authn/oidc v0.11.0
+	github.com/go-authn/oidc v0.13.1
 )
